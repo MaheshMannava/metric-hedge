@@ -116,4 +116,4 @@ The experiment gives points and possible incentives a value of zero. The simples
 
 ---
 
-Inspired by [Horizen’s original experiment](https://x.com/0xhorizen/status/2137925527738417439). Built with Python, [Metric pool data](https://api.metric.xyz/public/v1/stats/pools), public Ethereum and Base RPCs, and [Lighter market data](https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails).
+Built with Python, [Metric pool data](https://api.metric.xyz/public/v1/stats/pools), public Ethereum and Base RPCs, and [Lighter market data](https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails).
