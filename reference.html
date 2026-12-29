@@ -87,7 +87,7 @@ svg{height:80px}
 </div>
 <div id="activity">
 <nav aria-label="Filter activity"><button aria-pressed="true">all</button><button aria-pressed="false">hedges</button><button aria-pressed="false">margin</button><button aria-pressed="false">holds</button></nav>
-<div id="feed"></div>
+<p class="muted small" id="recent" hidden style="margin-bottom:1em">Latest 12 checks · totals cover the full run</p><div id="feed"></div>
 <button id="more" hidden>show older checks ↓</button>
 </div>
 </section>
@@ -113,7 +113,7 @@ const gap=(n,q)=>q?(100*Math.abs(n-q)/q).toFixed(2)+'%':n?'unhedged':'0%'
 let ranking=[],rows=[],filter='all',limit=12,statusText,offset=0,offline=false,fp=''
 const event=(r,k)=>r.event.split(' ').includes(k)
 function entry(r,i){
- const a=rows[i-1], hedge=event(r,'HEDGE'), buy=hedge&&a.short>r.short
+ const a={short:r.previous??rows[i-1]?.short}, hedge=event(r,'HEDGE'), buy=hedge&&a.short>r.short
  const title=!i?ink('ENTER','g'):hedge?ink('REBALANCE','y'):r.event==='HOLD'?ink('HOLD','g'):ink(r.event.split(' ')[0],'y')
  let h='<article><p><time>'+stamp(r.timestamp)+'</time>'+title+'<span>'+rows[0].pool.symbol+' '+money(r.price)+'</span></p>'
  h+='<div><span>pool <b>'+qty(r.tokens)+'</b></span><span>short '+qty(hedge?a.short:r.short)+'</span></div>'
@@ -123,7 +123,7 @@ function entry(r,i){
  return h+'<div class="muted small"><span>check '+(i+1)+'</span><span>block '+r.block+'</span><span>pnl '+signed(r.net)+'</span></div></article>'
 }
 function feed(){
- const ids=rows.map((r,i)=>i).reverse().filter(i=>filter==='all'||(filter==='hedges'?event(rows[i],'HEDGE'):filter==='holds'?rows[i].event==='HOLD':rows[i].transfer>.000001))
+ const ids=rows.map((r,i)=>i).reverse().filter(i=>rows[i].event).filter(i=>filter==='all'||(filter==='hedges'?event(rows[i],'HEDGE'):filter==='holds'?rows[i].event==='HOLD':rows[i].transfer>.000001))
  put('#feed',ids.slice(0,limit).map(i=>entry(rows[i],i)).join('')||'<p class="muted">No matching checks yet. Select all to see the full log.</p>')
  $('#more').hidden=ids.length<=limit
 }
@@ -160,7 +160,7 @@ function clock(){
  $('#state').textContent=offline?'offline':!active?statusText:live?'live · paper':'stale · paper'
  $('#clock').textContent='last check '+hour(r.timestamp)+' IST'+(live?' · '+(age<60?'next in '+(60-age)+'s':'awaiting update'):active?' · '+age+'s ago':' · run stopped')
 }
-function render(){
+function render(counts){
  const a=rows[0],r=rows.at(-1),p=a.pool,d=r.timestamp-a.timestamp
  $('main').hidden=false
  const [base,quote]=p.pair.split('/')
@@ -171,20 +171,20 @@ function render(){
  put('#elapsed',Math.floor(d/3600)+'h '+Math.floor(d%3600/60)+'m / 24h')
  put('#net',pnl(r.net));put('#pct',ink((r.net>0?'+':'')+(100*r.net/a.capital).toFixed(4)+'%',color(r.net)))
  put('#breakdown',row('LP return',pnl(r.lpPnl))+row('short pnl',pnl(r.shortPnl))+row('funding',pnl(r.funding))+row('hedge costs',pnl(-r.fees))+row('account value',money(r.nav)))
- const stats=k=>{let list=rows.filter(b=>event(b,k));return list.length+' / '+money(list.reduce((s,b)=>s+b.transfer,0))}
+ const stats=k=>{if(counts)return counts[k][0]+' / '+money(counts[k][1]);let list=rows.filter(b=>event(b,k));return list.length+' / '+money(list.reduce((s,b)=>s+b.transfer,0))}
  const open=$('details')?.open, ranks=$('#ranks')?.open
- put('#position','<div class="group">'+row(p.symbol+' mark',money(r.price))+row('LP value',money(r.nav-r.margin))+row('pool '+base,qty(r.tokens))+row('pool '+quote,r.stable.toFixed(2))+row('Lighter short',qty(r.short)+' '+p.symbol)+row('margin',money(r.margin))+row('leverage',r.margin>0?(r.short*r.price/r.margin).toFixed(2)+'×':'—')+'</div><div class="group">'+row('rebalances',rows.filter(b=>event(b,'HEDGE')).length)+row('hedge deposits',stats('MARGIN'))+row('rescue top-ups',stats('TOP_UP'))+row('cutoff',stamp(a.timestamp+86400))+'</div><details '+(open?'open':'')+'><summary>entry & strategy</summary>'+row('capital',money(a.capital))+row('opening leverage','2×')+row('markout APR',(p.apr*100).toFixed(2)+'%')+row('funding APR',(p.funding_apr*100).toFixed(2)+'%')+row('hedge drag',(p.cost_apr*100).toFixed(2)+'%')+row('entry net APR',(p.score*100).toFixed(2)+'%')+'<p class="muted small">Estimated at entry. Check onchain bins every 60s. Adjust above 3% drift. Transfer LP to margin within 10% of estimated liquidation. Costs include modeled slippage.</p><br><a href="https://'+(p.chain===1?'etherscan.io':'basescan.org')+'/address/'+p.address+'" target="_blank" rel="noopener noreferrer">pool explorer ↗</a></details>')
+ put('#position','<div class="group">'+row(p.symbol+' mark',money(r.price))+row('LP value',money(r.nav-r.margin))+row('pool '+base,qty(r.tokens))+row('pool '+quote,r.stable.toFixed(2))+row('Lighter short',qty(r.short)+' '+p.symbol)+row('margin',money(r.margin))+row('leverage',r.margin>0?(r.short*r.price/r.margin).toFixed(2)+'×':'—')+'</div><div class="group">'+row('rebalances',counts?counts.HEDGE[0]:rows.filter(b=>event(b,'HEDGE')).length)+row('hedge deposits',stats('MARGIN'))+row('rescue top-ups',stats('TOP_UP'))+row('cutoff',stamp(a.timestamp+86400))+'</div><details '+(open?'open':'')+'><summary>entry & strategy</summary>'+row('capital',money(a.capital))+row('opening leverage','2×')+row('markout APR',(p.apr*100).toFixed(2)+'%')+row('funding APR',(p.funding_apr*100).toFixed(2)+'%')+row('hedge drag',(p.cost_apr*100).toFixed(2)+'%')+row('entry net APR',(p.score*100).toFixed(2)+'%')+'<p class="muted small">Estimated at entry. Check onchain bins every 60s. Adjust above 3% drift. Transfer LP to margin within 10% of estimated liquidation. Costs include modeled slippage.</p><br><a href="https://'+(p.chain===1?'etherscan.io':'basescan.org')+'/address/'+p.address+'" target="_blank" rel="noopener noreferrer">pool explorer ↗</a></details>')
  if(ranking.length)$('#position').insertAdjacentHTML('beforeend','<details id="ranks" '+(ranks?'open':'')+'><summary>opening scan · '+ranking.length+' eligible</summary>'+ranking.map(v=>row(v.symbol+' · '+v.address.slice(0,8),(v.score*100).toFixed(2)+'%')).join('')+'</details>')
- chart();feed()
+ $('#recent').hidden=!counts||rows.length<=12;chart();feed()
 }
 async function load(){
  try{
- const res=await fetch('/data',{signal:AbortSignal.timeout(8000)})
+ const res=await fetch('/data',{signal:AbortSignal.timeout(20000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  offset=data.now-Date.now()/1000;statusText=data.status
  const key=data.rows.at(-1).timestamp+statusText
- if(fp!==key){ranking=data.ranking||[];rows=data.rows;render();fp=key}
+ if(fp!==key){ranking=data.ranking||[];rows=data.rows;render(data.counts);fp=key}
  offline=false
  }catch(e){offline=true;console.error(e)}
  $('#error').hidden=!offline;clock()

@@ -107,7 +107,7 @@ python3 -m modal deploy cloud.py
 python3 -m modal run cloud.py
 ```
 
-The local entry point scans once and starts the deployed worker. Save the private read link printed by the terminal. Anyone with that link can view and download the paper ledger. Keep it out of screenshots, issues and commits. The worker stops at the cutoff. The deployed web function remains available until you stop the app.
+The local entry point scans once and starts the deployed worker. The dashboard shares live paper performance and the latest 12 checks publicly. Only the private link printed in the terminal grants access to full history and downloads. Keep it out of screenshots, issues and commits. The worker stops at the cutoff. The deployed web function remains available until you stop the app.
 
 </details>
 

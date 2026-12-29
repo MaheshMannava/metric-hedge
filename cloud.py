@@ -126,9 +126,15 @@ def build_site():
                 "<script>",
                 """<script>
 const access=location.hash.slice(1)
-if(access){sessionStorage.setItem('read',access);history.replaceState(null,'','/'+location.search)}
-function secure(path,opts={}){
- return fetch(path+location.search,{...opts,headers:{Authorization:'Bearer '+(sessionStorage.getItem('read')||'')}})
+if(/^[A-Za-z0-9_-]{43}$/.test(access)){sessionStorage.setItem('read',access);history.replaceState(null,'','/'+location.search)}
+function downloads(allowed){
+ document.querySelectorAll('[download]').forEach(a=>a.hidden=!allowed)
+}
+downloads(false)
+async function secure(path,opts={}){
+ const response=await fetch(path+location.search,{...opts,headers:{Authorization:'Bearer '+(sessionStorage.getItem('read')||'')}})
+ downloads(response.headers.get('X-Viewer')==='owner')
+ return response
 }
 document.querySelectorAll('[download]').forEach(a=>a.onclick=async e=>{
  e.preventDefault()
@@ -144,7 +150,7 @@ document.querySelectorAll('[download]').forEach(a=>a.onclick=async e=>{
             .replace(
                 "if(!res.ok)throw Error()",
                 """if(res.status===401){
- document.querySelector('#error').textContent='Open your private dashboard link to view this run.'
+ document.querySelector('#error').textContent='Viewer access expired. Refresh to reconnect.'
  throw Error('private')
 }
 if(!res.ok)throw Error()""",
@@ -155,11 +161,13 @@ if(!res.ok)throw Error()""",
     @api.get("/{resource}")
     def data(resource: str, request: Request):
         key = store.get("access")
-        if not key or not hmac.compare_digest(
+        owner = bool(key) and hmac.compare_digest(
             request.headers.get("authorization", "").encode(),
             ("Bearer " + key).encode(),
-        ):
+        )
+        if resource != "data" and not owner:
             return Response(status_code=401, headers=headers)
+        view_headers = dict(headers, **{"X-Viewer": "owner" if owner else "guest"})
         if resource not in ("data", "report.md", "ledger.jsonl"):
             return Response(status_code=404)
         state, rows = read()
@@ -171,12 +179,13 @@ if(!res.ok)throw Error()""",
                 rows[0]["timestamp"] + 86400,
                 resource,
             )
-            return Response(data, media_type=mime, headers=headers)
+            return Response(data, media_type=mime, headers=view_headers)
         if resource == "data":
-            return JSONResponse(
-                dict(present(rows, state), ranking=store.get("ranking", [])),
-                headers=headers,
-            )
+            data = present(rows, state)
+            data["ranking"] = store.get("ranking", [])
+            if not owner:
+                data = public_view(data)
+            return JSONResponse(data, headers=view_headers)
         if resource == "report.md":
             return Response(summary(rows), media_type="text/plain", headers=headers)
         if resource == "ledger.jsonl":
@@ -212,3 +221,45 @@ def start():
     store["access"] = secrets.token_urlsafe(32)
     store["call"] = worker.spawn().object_id
     print("Private read link (keep secret)", url.rstrip("/") + "/#" + store["access"])
+
+
+def public_view(data):
+    # Guests see a P&L series and a short activity window, never the raw ledger.
+    rows = data["rows"]
+    totals = {}
+    for kind in ("HEDGE", "MARGIN", "TOP_UP"):
+        hits = [r for r in rows if kind in r["event"].split()]
+        totals[kind] = [len(hits), sum(r["transfer"] for r in hits)]
+    chart = [{"timestamp": r["timestamp"], "net": round(r["net"], 4)} for r in rows]
+    chart[0]["capital"] = rows[0]["capital"]
+    chart[0]["pool"] = {
+        k: rows[0]["pool"][k]
+        for k in (
+            "address",
+            "apr",
+            "funding_apr",
+            "cost_apr",
+            "score",
+            "symbol",
+            "chain",
+            "pair",
+        )
+        if k in rows[0]["pool"]
+    }
+    for i in range(max(0, len(rows) - 12), len(rows)):
+        r = rows[i]
+        for k in (
+            "price",
+            "tokens",
+            "short",
+            "event",
+            "transfer",
+            "nav",
+            "margin",
+            "block",
+        ):
+            chart[i][k] = r[k]
+        chart[i]["previous"] = rows[max(0, i - 1)]["short"]
+    for k in ("fees", "funding", "lpPnl", "shortPnl", "stable", "net"):
+        chart[-1][k] = rows[-1][k]
+    return dict(data, rows=chart, counts=totals)
