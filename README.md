@@ -10,7 +10,15 @@ A pool on [Metric](https://app.metric.xyz/pools) gives people somewhere to swap 
 
 So I paired the pool with a simulated **short** on [Lighter](https://lighter.xyz). A short gains when Bitcoin falls and loses when it rises. When both sides hold the same number of coins, their price changes should roughly cancel out. The question is how much it costs to keep them matched.
 
-[First observations](#the-first-21-minutes) · [How it works](#one-swap-at-a-time) · [Run it locally](#run-it-locally) · [What could go wrong](#where-the-model-can-break)
+[Performance](#three-hour-checkpoints) · [First observations](#the-first-21-minutes) · [How it works](#one-swap-at-a-time) · [Run it locally](#run-it-locally) · [What could go wrong](#where-the-model-can-break)
+
+<!-- performance:start -->
+## Three-hour checkpoints
+
+Cumulative results for the $1,000 paper account. The clock started at 02:59 IST on December 30. Each row uses the last mark at or before that checkpoint.
+
+Waiting for the first three-hour mark.
+<!-- performance:end -->
 
 ## The first 21 minutes
 
