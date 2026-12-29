@@ -73,8 +73,8 @@ def summary(rows):
 
 {last["status"].upper()} · {last["pool"]["symbol"]} · chain {last["pool"]["chain"]} · {last["pool"]["address"]}
 
-Opened {stamp(first["timestamp"])}  
-Cutoff {stamp(first["timestamp"] + 86400)}  
+Opened {stamp(first["timestamp"])}
+Cutoff {stamp(first["timestamp"] + 86400)}
 Latest mark {stamp(last["timestamp"])}
 
 | Component | USD |
