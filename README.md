@@ -1,8 +1,6 @@
 ![Metric Hedge — two sides of one trade. A little pixel cat balances a coin and a short under the moon.](art/cover.png)
 
-**[↗ $1,000 experiment](https://maheshmannava16--lp.us-east.modal.run/)** &nbsp; · &nbsp; **[↗ $10 order monitor](https://maheshmannava16--lp.us-east.modal.run/?reference=0)**
-
-Both dashboards require a private viewer link. Open it first in this browser tab. The [experiment snapshot](#the-first-21-minutes) below is public.
+https://maheshmannava16--lp.us-east.modal.run/
 
 # Can a pool earn money if Bitcoin goes nowhere?
 
