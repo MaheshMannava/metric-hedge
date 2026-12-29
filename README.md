@@ -1,5 +1,9 @@
 ![Metric Hedge — two sides of one trade. A little pixel cat balances a coin and a short under the moon.](art/cover.png)
 
+**[↗ $1,000 experiment](https://maheshmannava16--lp.us-east.modal.run/)** &nbsp; · &nbsp; **[↗ $10 order monitor](https://maheshmannava16--lp.us-east.modal.run/?reference=0)**
+
+Both dashboards require a private viewer link. Open it first in this browser tab. The [experiment snapshot](#the-first-21-minutes) below is public.
+
 # Can a pool earn money if Bitcoin goes nowhere?
 
 I’m Mahesh. I put **$1,000 of paper money** into a 24-hour experiment. I want to see how much a liquidity provider keeps after paying to stay out of the business of guessing Bitcoin’s price.
@@ -77,7 +81,7 @@ Once the opening scan finishes, open a second terminal in the same folder.
 python3 dashboard.py
 ```
 
-Visit **[localhost:8787](http://127.0.0.1:8787)**. The main view shows the $1,000 account. The $10 monitor is one click away. The dashboard reads observations from disk. Closing the tab leaves the runner alone.
+This starts a dashboard for your own run. It reads observations from disk. Closing the tab leaves the runner alone.
 
 - **Scan only** with `python3 bot.py --scan --capital 1000`. The standalone CLI defaults to $10, which may return no eligible pool.
 - **Pause and resume** with Ctrl+C and `python3 run24.py`. The 24-hour clock keeps running. Missed observations stay missing.
