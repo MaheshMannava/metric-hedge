@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.ruff_cache/
+.env*
+*.json
+*.jsonl
+*.log
+*.new
+*.tmp
+*.lock
+report.md
+.DS_Store

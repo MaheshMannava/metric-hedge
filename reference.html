@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191919">
+<title>metric % paper monitor</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#191919;--fg:#eeeeef;--gray:#a1a1a6;--line:#373739;--green:#47dc70;--red:#ff6965;--blue:#62c9ee;--yellow:#ffd84b;--pad:clamp(22px,3.5vw,64px)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:clamp(15px,1.25vw,20px)/1.52 Menlo,"SFMono-Regular",Consolas,"Liberation Mono",monospace;margin:0 auto;max-width:1660px;padding:0 var(--pad) 44px;font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;background:none;border:0;text-decoration:none;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:hover,a:hover,summary:hover{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+header,.row,nav,footer,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:1.5em 0;border-bottom:1px solid var(--line)}
+#cmd{font-size:1.07em}
+#state{font-size:.86em;white-space:nowrap}
+#state:before{content:'●';margin-right:.6em}
+.g{color:var(--green)}.r{color:var(--red)}.c,a{color:var(--blue)}.y{color:var(--yellow)}.muted,time,button,footer{color:var(--gray)}
+.cursor{display:inline-block;background:#b6b6bb;width:.59em;height:1.1em;vertical-align:-.16em;margin-left:.5em}
+main{display:grid;grid-template-columns:58% 42%;margin-top:1.8em}
+section{padding-right:var(--pad);min-width:0}
+aside{border-left:1px solid var(--line);padding-left:var(--pad);font-size:.93em;min-width:0}
+h1,h2,p{margin:0;font-size:1em;font-weight:400}
+h1{font-size:1.35em;letter-spacing:-.03em}
+#current{margin-top:.6em}
+.small,footer,nav{font-size:.86em}
+nav{justify-content:flex-start;gap:1.4em;border-block:1px solid var(--line);margin:1.65em 0;flex-wrap:wrap}
+button{min-height:44px}
+button[aria-pressed=true]{color:var(--fg);font-weight:bold}
+button[aria-pressed=true]:before{content:'[';color:var(--green)}
+button[aria-pressed=true]:after{content:']';color:var(--green)}
+article{margin:0 0 1.75em}
+article>div{padding-left:2ch}
+article p,article>div{display:flex;gap:0 1.55ch;flex-wrap:wrap}
+article p{gap:0 2ch}
+article b{font-weight:700}
+article time{white-space:nowrap}
+.action{width:5ch}
+#net{font-size:2.15em;letter-spacing:-.045em;line-height:1.4}
+#chart{position:relative;margin:1em 0 1.45em}
+svg{display:block;width:100%;height:104px;overflow:visible}
+#tip{position:absolute;top:0;background:var(--bg);padding:2px 5px;font-size:.85em;pointer-events:none}
+.row{line-height:1.85}
+.row>span:first-child,h2{color:var(--gray)}
+h2{margin-bottom:.25em}
+.group,details,footer{border-top:1px solid var(--line);margin-top:1.15em;padding-top:1.15em}
+summary{cursor:pointer;color:var(--blue);min-height:40px}
+footer{flex-wrap:wrap}
+[hidden]{display:none!important}
+#error{color:var(--yellow)}
+#jump{display:none}
+#more{color:var(--blue)}
+@media(max-width:1050px){:root{--pad:22px}body{font-size:14px}main{grid-template-columns:59% 41%}article>div{padding-left:1ch;column-gap:1ch}}
+@media(max-width:800px){
+:root{--pad:clamp(14px,4.6vw,28px)}
+body{font-size:clamp(13px,3.6vw,16px);max-width:660px}
+header{padding:1.2em 0}#cmd{font-size:1em}#cmd .args{display:none}
+main{display:flex;flex-direction:column;margin-top:1.25em}
+section{display:contents}#hero{order:0}aside{order:2;border:none;padding:0;border-top:1px solid var(--line);margin-top:1.35em;padding-top:1.25em;font-size:1em}
+#activity{order:3}#jump{display:inline;color:var(--blue)}#net{font-size:1.75em}
+nav{gap:1em}article p{column-gap:1ch}article>div{padding-left:0;gap:0 1ch}
+article time{width:100%;font-size:.92em}
+svg{height:80px}
+#position{display:none}#position.open{display:block}
+#expand{display:block;margin-top:.65em;color:var(--blue)}
+}
+@media(min-width:801px){#expand{display:none}}
+.intro{padding:1.1em 0 1.25em;border-bottom:1px solid var(--line)}
+.intro .spread{font-size:.94em;flex-wrap:wrap}
+.intro p{max-width:94ch;font-size:.91em;line-height:1.55;color:#c3c3c8;margin-top:.55em}
+@media(max-width:800px){.intro p{font-size:1em}.intro .spread{gap:6px}}
+</style>
+<header><div id="cmd">mahesh is trying this new experiment.<span class="cursor"></span></div><span id="state" class="muted" role="status">connecting</span></header>
+<div id="error" hidden>Ledger unavailable. <button onclick="load()">Retry</button></div>
+<div class="intro">
+<div class="spread"><strong>$1,000 experiment</strong><a href="?reference=0">$10 account →</a></div>
+<p>Can we earn trading fees without betting on the token’s price? For 24 hours, the bot simulates putting $1,000 to work. It supplies funds for swaps on Metric and takes an opposite position on Lighter to offset the token’s price swings. We’re measuring what’s left after costs.</p>
+</div>
+<main hidden>
+<section>
+<div id="hero">
+<div class="spread"><h1><span class="c">—</span> <span class="muted"></span></h1><a href="#activity" id="jump">log ↓</a></div>
+<div id="current"></div>
+<p id="clock" class="small muted"></p>
+</div>
+<div id="activity">
+<nav aria-label="Filter activity"><button aria-pressed="true">all</button><button aria-pressed="false">hedges</button><button aria-pressed="false">margin</button><button aria-pressed="false">holds</button></nav>
+<div id="feed"></div>
+<button id="more" hidden>show older checks ↓</button>
+</div>
+</section>
+<aside>
+<div class="spread"><h2>net pnl / usd</h2><span id="elapsed" class="muted small"></span></div>
+<div class="spread"><b id="net"></b><span id="pct"></span></div>
+<div id="chart"><svg role="img" aria-label="Net profit and loss since opening" viewBox="0 0 400 100" preserveAspectRatio="none"></svg><span id="tip" hidden></span><div class="spread muted small" id="axis"></div></div>
+<div id="breakdown"></div>
+<button id="expand" aria-expanded="false" aria-controls="position">+ position &amp; run details</button>
+<div id="position"></div>
+</aside>
+</main>
+<footer><span>paper only · 0 real orders · IST</span><a href="/report.md" download>report ↓</a><a href="/ledger.jsonl" download>ledger ↓</a></footer>
+<script>
+const $=s=>document.querySelector(s), put=(s,v)=>$(s).innerHTML=v
+const money=(n,k=2)=>'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k})
+const color=n=>n<0?'r':n>0?'g':'muted', signed=n=>(n<0?'−':n>0?'+':'')+money(n,4)
+const ink=(v,c)=>'<span class="'+c+'">'+v+'</span>', pnl=v=>ink(signed(v),color(v))
+const qty=n=>n.toFixed(8), row=(k,v)=>'<div class="row"><span>'+k+'</span><span>'+v+'</span></div>'
+const date=t=>new Date((t+19800)*1000).toISOString(), hour=t=>date(t).slice(11,19)
+const stamp=t=>new Date((t+19800)*1000).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'2-digit'}).toLowerCase()+' '+hour(t)
+const gap=(n,q)=>q?(100*Math.abs(n-q)/q).toFixed(2)+'%':n?'unhedged':'0%'
+let ranking=[],rows=[],filter='all',limit=12,statusText,offset=0,offline=false,fp=''
+const event=(r,k)=>r.event.split(' ').includes(k)
+function entry(r,i){
+ const a=rows[i-1], hedge=event(r,'HEDGE'), buy=hedge&&a.short>r.short
+ const title=!i?ink('ENTER','g'):hedge?ink('REBALANCE','y'):r.event==='HOLD'?ink('HOLD','g'):ink(r.event.split(' ')[0],'y')
+ let h='<article><p><time>'+stamp(r.timestamp)+'</time>'+title+'<span>'+rows[0].pool.symbol+' '+money(r.price)+'</span></p>'
+ h+='<div><span>pool <b>'+qty(r.tokens)+'</b></span><span>short '+qty(hedge?a.short:r.short)+'</span></div>'
+ if(r.transfer>.000001)h+='<div class="y">'+(event(r,'TOP_UP')?'TOP-UP':'MARGIN')+' +'+money(r.transfer)+' from LP</div>'
+ if(hedge)h+='<div>'+ink(buy?'BUY':'SELL',buy?'g':'r')+'<b>'+qty(Math.abs(r.short-a.short))+'</b><span>gap '+ink(gap(a.short,r.tokens),'y')+' → '+ink(gap(r.short,r.tokens),'g')+'</span></div>'
+ else h+='<div>gap '+ink(gap(r.short,r.tokens),'g')+'<span>pool '+money(r.nav-r.margin)+'</span></div>'
+ return h+'<div class="muted small"><span>check '+(i+1)+'</span><span>block '+r.block+'</span><span>pnl '+signed(r.net)+'</span></div></article>'
+}
+function feed(){
+ const ids=rows.map((r,i)=>i).reverse().filter(i=>filter==='all'||(filter==='hedges'?event(rows[i],'HEDGE'):filter==='holds'?rows[i].event==='HOLD':rows[i].transfer>.000001))
+ put('#feed',ids.slice(0,limit).map(i=>entry(rows[i],i)).join('')||'<p class="muted">No matching checks yet. Select all to see the full log.</p>')
+ $('#more').hidden=ids.length<=limit
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+ filter=b.textContent;limit=12;feed()
+})
+$('#more').onclick=()=>{limit+=20;feed()}
+$('#expand').onclick=()=>{
+ let show=$('#position').classList.toggle('open')
+ $('#expand').setAttribute('aria-expanded',show)
+ $('#expand').textContent=(show?'−':'+')+' position & run details'
+}
+function chart(){
+ const a=rows[0],b=rows.at(-1),v=rows.map(r=>r.net),hi=Math.max(...v,0),lo=Math.min(...v,0)
+ const x=t=>3+394*(t-a.timestamp)/(b.timestamp-a.timestamp||1),y=n=>6+88*(hi-n)/(hi-lo||1)
+ const line=rows.map(r=>x(r.timestamp)+','+y(r.net)).join(' ')
+ put('svg','<line x1="0" x2="400" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#67676c" stroke-dasharray="4 5"/><polyline fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke" points="'+line+'"/><circle cx="'+x(b.timestamp)+'" cy="'+y(b.net)+'" r="3.5" fill="var(--blue)"/>')
+ put('#axis','<span>'+hour(a.timestamp)+'</span><span>'+hour(b.timestamp)+' IST</span>')
+ $('svg').onpointermove=e=>{
+  const box=e.currentTarget.getBoundingClientRect(),part=(e.clientX-box.left)/box.width
+  const t=a.timestamp+part*(b.timestamp-a.timestamp)
+  const nearest=rows.reduce((p,r)=>Math.abs(p.timestamp-t)<Math.abs(r.timestamp-t)?p:r)
+  $('#tip').hidden=false;$('#tip').style.left=part>.5?'0':'auto';$('#tip').style.right=part>.5?'auto':'0'
+  put('#tip',hour(nearest.timestamp)+' '+pnl(nearest.net))
+ }
+ $('svg').onpointerleave=()=>$('#tip').hidden=true
+}
+function clock(){
+ if(!rows.length){$('#state').textContent=offline?'offline':'connecting';return}
+ const r=rows.at(-1),age=Math.max(0,Math.floor(Date.now()/1000+offset-r.timestamp)),active=statusText==='active'
+ const live=active&&!offline&&age<90
+ $('#current').style.opacity=live?'1':'.75';$('#state').className=live?'g':'y'
+ $('#state').textContent=offline?'offline':!active?statusText:live?'live · paper':'stale · paper'
+ $('#clock').textContent='last check '+hour(r.timestamp)+' IST'+(live?' · '+(age<60?'next in '+(60-age)+'s':'awaiting update'):active?' · '+age+'s ago':' · run stopped')
+}
+function render(){
+ const a=rows[0],r=rows.at(-1),p=a.pool,d=r.timestamp-a.timestamp
+ $('main').hidden=false
+ const [base,quote]=p.pair.split('/')
+ $('h1 .c').textContent=p.pair
+ $('h1 .muted').textContent=p.chain===1?' on Ethereum':' on Base'
+ const action=statusText!=="active"?"stopped":event(r,'HEDGE')?'rebalanced':r.event==='HOLD'?'holding':r.event.toLowerCase()
+ put('#current',ink(action,'g')+' · gap '+gap(r.short,r.tokens)+' / 3% · '+rows.length+' checks')
+ put('#elapsed',Math.floor(d/3600)+'h '+Math.floor(d%3600/60)+'m / 24h')
+ put('#net',pnl(r.net));put('#pct',ink((r.net>0?'+':'')+(100*r.net/a.capital).toFixed(4)+'%',color(r.net)))
+ put('#breakdown',row('LP return',pnl(r.lpPnl))+row('short pnl',pnl(r.shortPnl))+row('funding',pnl(r.funding))+row('hedge costs',pnl(-r.fees))+row('account value',money(r.nav)))
+ const stats=k=>{let list=rows.filter(b=>event(b,k));return list.length+' / '+money(list.reduce((s,b)=>s+b.transfer,0))}
+ const open=$('details')?.open, ranks=$('#ranks')?.open
+ put('#position','<div class="group">'+row(p.symbol+' mark',money(r.price))+row('LP value',money(r.nav-r.margin))+row('pool '+base,qty(r.tokens))+row('pool '+quote,r.stable.toFixed(2))+row('Lighter short',qty(r.short)+' '+p.symbol)+row('margin',money(r.margin))+row('leverage',r.margin>0?(r.short*r.price/r.margin).toFixed(2)+'×':'—')+'</div><div class="group">'+row('rebalances',rows.filter(b=>event(b,'HEDGE')).length)+row('hedge deposits',stats('MARGIN'))+row('rescue top-ups',stats('TOP_UP'))+row('cutoff',stamp(a.timestamp+86400))+'</div><details '+(open?'open':'')+'><summary>entry & strategy</summary>'+row('capital',money(a.capital))+row('opening leverage','2×')+row('markout APR',(p.apr*100).toFixed(2)+'%')+row('funding APR',(p.funding_apr*100).toFixed(2)+'%')+row('hedge drag',(p.cost_apr*100).toFixed(2)+'%')+row('entry net APR',(p.score*100).toFixed(2)+'%')+'<p class="muted small">Estimated at entry. Check onchain bins every 60s. Adjust above 3% drift. Transfer LP to margin within 10% of estimated liquidation. Costs include modeled slippage.</p><br><a href="https://'+(p.chain===1?'etherscan.io':'basescan.org')+'/address/'+p.address+'" target="_blank" rel="noopener noreferrer">pool explorer ↗</a></details>')
+ if(ranking.length)$('#position').insertAdjacentHTML('beforeend','<details id="ranks" '+(ranks?'open':'')+'><summary>opening scan · '+ranking.length+' eligible</summary>'+ranking.map(v=>row(v.symbol+' · '+v.address.slice(0,8),(v.score*100).toFixed(2)+'%')).join('')+'</details>')
+ chart();feed()
+}
+async function load(){
+ try{
+ const res=await fetch('/data',{signal:AbortSignal.timeout(8000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ offset=data.now-Date.now()/1000;statusText=data.status
+ const key=data.rows.at(-1).timestamp+statusText
+ if(fp!==key){ranking=data.ranking||[];rows=data.rows;render();fp=key}
+ offline=false
+ }catch(e){offline=true;console.error(e)}
+ $('#error').hidden=!offline;clock()
+}
+load();setInterval(load,10000);setInterval(clock,1000)
+</script>
+</html>

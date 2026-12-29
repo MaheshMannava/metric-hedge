@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="304" viewBox="0 0 1080 304" role="img" aria-label="Metric Hedge. A pixel cat balances a bitcoin and a short contract under a crescent moon.">
+<rect width="1080" height="304" fill="#17191f" rx="18"/>
+<defs>
+ <g id="star" fill="currentColor"><path d="M-2-7h4v5h5v4H2v5h-4V2h-5v-4h5z"/></g>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.2" fill="#353741"/></pattern>
+</defs>
+<rect x="552" y="22" width="500" height="258" fill="url(#dots)"/>
+<g font-family="Menlo, monospace">
+<text x="54" y="65" fill="#86e4b4" font-size="16" letter-spacing="2">●  PAPER LAB   /   01</text>
+<text x="49" y="155" font-size="69" font-weight="bold" letter-spacing="-4" fill="#fff3de">metric hedge<tspan fill="#ffad87">.</tspan></text>
+<text x="53" y="206" fill="#d3d3db" font-size="21">two sides of one trade</text>
+<text x="53" y="252" fill="#9a9da9" font-size="16">24 hours  /  live prices  /  paper money</text>
+</g>
+<g color="#ffdc8c"><use href="#star" x="627" y="68"/><use href="#star" x="896" y="96"/><use href="#star" x="1010" y="218"/></g>
+<g color="#86e4b4"><use href="#star" x="713" y="112"/><use href="#star" x="590" y="175"/><use href="#star" x="922" y="244"/></g>
+<path fill="#ffe2a3" d="M988 42a27 27 0 1 0 23 38 26 26 0 0 1-23-38Z"/>
+<g shape-rendering="crispEdges">
+<path d="M626 190h360v8H626z" fill="#e2ded3"/>
+<path d="M797 201h18v10h9v11h10v11h10v11h-76v-11h10v-11h10v-11h9z" fill="#83e3b7"/>
+<path d="M751 245h110v6H751z" fill="#509979"/>
+<g transform="translate(745 81) scale(5)">
+<path d="M2 0h3v2h2v2h2v2h7V4h2V2h2V0h3v8h1v7h-2v2h-2v2h2v3H3v-3h2v-2H3v-2H1V8h1z" fill="#ffc091"/>
+<path d="M4 3h1v2h2v2H4zm17 0h-1v2h-2v2h3z" fill="#ed827d"/>
+<path d="M10 6h2v3h-2zm4 0h2v3h-2zM1 10h3v1H1zm0 3h3v1H1zm20-3h3v1h-3zm0 3h3v1h-3z" fill="#d77d55"/>
+<path d="M8 13h9v2h2v2h-2v2H8v-2H6v-2h2zM3 20h5v2H3zm14 0h5v2h-5z" fill="#fff3da"/>
+<path d="M6 10h2v3H6zm11 0h2v3h-2zm-6 3h3v1h-1v1h-1v-1h-1zm-2 2h3v1H9zm4 0h3v1h-3z" fill="#332846"/>
+<path d="M4 13h3v1H4zm14 0h3v1h-3z" fill="#ef8581"/>
+<path d="M6 17h13v2H6zm11 2h3v2h-3z" fill="#65cde5"/>
+<path d="M21 19h5v-2h2v-4h3v5h-1v2h-2v2h-6z" fill="#ffb87f"/>
+<path d="M28 12h3v3h-3z" fill="#fff3da"/>
+</g></g>
+<circle cx="664" cy="155" r="32" fill="#ffc566" stroke="#cc804a" stroke-width="4"/>
+<path d="M654 138h13q17 0 11 13l-5 3q13 8 2 16h-21m5-32v32m0-16h13m-9-22v6m7-6v6m-7 32v7m7-7v7" stroke="#563521" stroke-width="4" fill="none"/>
+<rect x="918" y="125" width="62" height="62" rx="11" fill="#8edcfa" stroke="#5398b5" stroke-width="4"/>
+<path d="M930 144l13 13 9-8 15 16m-17 0h17v-16" fill="none" stroke="#21455f" stroke-width="5"/>
+</svg>

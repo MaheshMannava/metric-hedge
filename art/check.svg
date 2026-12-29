@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" role="img" aria-label="An example rebalance. The pool drops from 0.010 to 0.009 BTC. Buy back 0.001 BTC of the short, bringing both sides back to 0.009 BTC.">
+<rect width="1000" height="240" rx="16" fill="#17191f"/>
+<g font-family="Menlo,monospace" font-size="20" fill="#fff3de">
+<text x="38" y="45" fill="#9ea3b3" font-size="16" letter-spacing="2">01   /   AFTER A SWAP</text>
+<text x="38" y="94">pool</text><text x="38" y="137">short</text>
+<path stroke="#ffbb88" stroke-width="22" stroke-dasharray="13 4" d="M120 88h153M120 131h153"/>
+<rect x="273" y="120" width="13" height="22" fill="#fb757b"/>
+<text x="308" y="94">0.009</text><text x="308" y="137">0.010</text>
+<text x="38" y="199" fill="#ffde91">11.1% gap &gt; 3%</text>
+<path d="M437 112h111m-15-15 15 15-15 15" stroke="#9ea3b3" stroke-width="3" fill="none"/>
+<text x="493" y="88" text-anchor="middle" font-size="15" fill="#86e4b4">BUY BACK</text>
+<text x="493" y="150" text-anchor="middle" font-size="15">0.001 BTC</text>
+<text x="598" y="45" fill="#9ea3b3" font-size="16" letter-spacing="2">02   /   AFTER THE HEDGE</text>
+<text x="598" y="94">pool</text><text x="598" y="137">short</text>
+<path stroke="#8edcfa" stroke-width="22" stroke-dasharray="13 4" d="M680 88h153M680 131h153"/>
+<text x="868" y="94">0.009</text><text x="868" y="137">0.009</text>
+<text x="598" y="199" fill="#86e4b4">0% gap   (=^.^=)</text>
+</g>
+</svg>

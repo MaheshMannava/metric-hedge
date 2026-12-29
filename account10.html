@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191919">
+<title>metric % paper monitor</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#191919;--fg:#eeeeef;--gray:#a1a1a6;--line:#373739;--green:#47dc70;--red:#ff6965;--blue:#62c9ee;--yellow:#ffd84b;--pad:clamp(22px,3.5vw,64px)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:clamp(15px,1.25vw,20px)/1.52 Menlo,"SFMono-Regular",Consolas,"Liberation Mono",monospace;margin:0 auto;max-width:1660px;padding:0 var(--pad) 44px;font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;background:none;border:0;text-decoration:none;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:hover,a:hover,summary:hover{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+header,.row,nav,footer,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:1.5em 0;border-bottom:1px solid var(--line)}
+#cmd{font-size:1.07em}
+#state{font-size:.86em;white-space:nowrap}
+#state:before{content:'●';margin-right:.6em}
+.g{color:var(--green)}.r{color:var(--red)}.c,a{color:var(--blue)}.y{color:var(--yellow)}.muted,time,button,footer{color:var(--gray)}
+.cursor{display:inline-block;background:#b6b6bb;width:.59em;height:1.1em;vertical-align:-.16em;margin-left:.5em}
+main{display:grid;grid-template-columns:58% 42%;margin-top:1.8em}
+section{padding-right:var(--pad);min-width:0}
+aside{border-left:1px solid var(--line);padding-left:var(--pad);font-size:.93em;min-width:0}
+h1,h2,p{margin:0;font-size:1em;font-weight:400}
+h1{font-size:1.35em;letter-spacing:-.03em}
+#current{margin-top:.6em}
+.small,footer,nav{font-size:.86em}
+nav{justify-content:flex-start;gap:1.4em;border-block:1px solid var(--line);margin:1.65em 0;flex-wrap:wrap}
+button{min-height:44px}
+button[aria-pressed=true]{color:var(--fg);font-weight:bold}
+button[aria-pressed=true]:before{content:'[';color:var(--green)}
+button[aria-pressed=true]:after{content:']';color:var(--green)}
+article{margin:0 0 1.75em}
+article>div{padding-left:2ch}
+article p,article>div{display:flex;gap:0 1.55ch;flex-wrap:wrap}
+article p{gap:0 2ch}
+article b{font-weight:700}
+article time{white-space:nowrap}
+.action{width:5ch}
+#net{font-size:2.15em;letter-spacing:-.045em;line-height:1.4}
+#chart{position:relative;margin:1em 0 1.45em}
+svg{display:block;width:100%;height:104px;overflow:visible}
+#tip{position:absolute;top:0;background:var(--bg);padding:2px 5px;font-size:.85em;pointer-events:none}
+.row{line-height:1.85}
+.row>span:first-child,h2{color:var(--gray)}
+h2{margin-bottom:.25em}
+.group,details,footer{border-top:1px solid var(--line);margin-top:1.15em;padding-top:1.15em}
+summary{cursor:pointer;color:var(--blue);min-height:40px}
+footer{flex-wrap:wrap}
+[hidden]{display:none!important}
+#error{color:var(--yellow)}
+#jump{display:none}
+#more{color:var(--blue)}
+@media(max-width:1050px){:root{--pad:22px}body{font-size:14px}main{grid-template-columns:59% 41%}article>div{padding-left:1ch;column-gap:1ch}}
+@media(max-width:800px){
+:root{--pad:clamp(14px,4.6vw,28px)}
+body{font-size:clamp(13px,3.6vw,16px);max-width:660px}
+header{padding:1.2em 0}#cmd{font-size:1em}#cmd .args{display:none}
+main{display:flex;flex-direction:column;margin-top:1.25em}
+section{display:contents}#hero{order:0}aside{order:2;border:none;padding:0;border-top:1px solid var(--line);margin-top:1.35em;padding-top:1.25em;font-size:1em}
+#activity{order:3}#jump{display:inline;color:var(--blue)}#net{font-size:1.75em}
+nav{gap:1em}article p{column-gap:1ch}article>div{padding-left:0;gap:0 1ch}
+article time{width:100%;font-size:.92em}
+svg{height:80px}
+#position{display:none}#position.open{display:block}
+#expand{display:block;margin-top:.65em;color:var(--blue)}
+}
+@media(min-width:801px){#expand{display:none}}
+</style>
+<div id="budget">
+<header><div id="cmd">mahesh is trying this new experiment.<span class="cursor"></span></div><span id="state" class="muted">connecting</span></header>
+<p id="error" hidden class="y">Ledger unavailable. Retrying…</p>
+<main hidden>
+<section>
+<div id="hero">
+<h1><span class="c">$10.00</span> <span class="muted">paper account</span></h1>
+<div id="current" class="y"></div>
+<p id="clock" class="muted small"></p>
+</div>
+<div id="activity">
+<div class="group"><h2>lighter / order checks</h2><div id="checks"></div></div>
+<div class="group"><h2>why cash?</h2>
+<p>Every $1 of volatile LP inventory needs $0.50 of margin at 2×. Even with no stablecoin in the pool, $10 covers at most <b>$6.67</b> of matched exposure before costs.</p>
+<p class="muted small" style="margin-top:1em">The bot checks BTC and ETH market rules every minute. If the minimum falls, it flags the change for review. No unhedged deposit or real order is allowed.</p></div>
+</div>
+</section>
+<aside><h2>net pnl / usd</h2><div id="net">$0.0000</div><div id="stats"></div>
+<div class="group"><a href="/">← $1,000 experiment</a></div></aside>
+</main>
+<footer><span>paper only · IST</span><a href="/report.md" download>report ↓</a><a href="/ledger.jsonl" download>ledger ↓</a></footer>
+</div>
+<script>
+const el=s=>document.querySelector(s), usd=n=>'$'+n.toFixed(2)
+const when=t=>new Date(t*1000).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+const item=(k,v)=>'<div class="row"><span>'+k+'</span><span>'+v+'</span></div>'
+async function load(){
+ try{
+ const res=await fetch('/data',{signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw Error()
+ const d=await res.json()
+ const stale=d.now-d.timestamp>100
+ el('main').hidden=false
+ el('#error').hidden=true
+ el('#state').textContent=d.status==='completed'?'ended':stale?'stale':'live'
+ el('#state').className=stale?'y':'g'
+ el('#current').textContent=d.status==='completed'?'ENDED · cash held':d.status==='blocked'?'HOLD CASH · hedge below minimum':'HOLD CASH · review market rules'
+ el('#clock').textContent=when(d.timestamp)+' IST · '+d.checks+' checks'
+ el('#checks').innerHTML=Object.entries(d.markets).map(([k,m])=>'<article><p>'+k+' '+usd(m.mark)+' <span class="y">'+(m.blocked?'SKIP':'REVIEW')+'</span></p><div>minimum '+usd(m.minimum)+' · max hedge '+usd(m.ceiling)+'</div><div class="muted small">minimum after lot rounding '+usd(m.order)+'</div></article>').join('')
+ el('#stats').innerHTML=['LP return','short pnl','funding','hedge costs'].map(k=>item(k,'$0.0000')).join('')+item('available cash',usd(d.nav))+'<div class="group">'+item('LP deposited','$0.00')+item('short notional','$0.00')+item('rebalances','0')+item('margin top-ups','0')+item('cutoff',when(d.end))+'</div>'
+ }catch(e){el('#error').hidden=false;el('#state').textContent='offline';el('#state').className='y'}
+}
+load();setInterval(load,15000)
+</script>
