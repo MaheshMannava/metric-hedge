@@ -17,7 +17,7 @@ So I paired the pool with a simulated **short** on [Lighter](https://lighter.xyz
 
 Cumulative results for the $1,000 paper account. The clock started at 02:59 IST on December 30. Each row uses the last mark at or before that checkpoint.
 
-Waiting for the first three-hour mark.
+The first checkpoint is at **05:59 IST**.
 <!-- performance:end -->
 
 ## The first 21 minutes
