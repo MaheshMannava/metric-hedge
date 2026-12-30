@@ -25,12 +25,14 @@ Cumulative results for the $1,000 paper account. The clock started at 02:59 IST 
 | 12h | 14:58:31 | +4.1809 | -5.9707 | +0.0519 | -2.2491 | **-3.9870** | 326 |
 | 15h | 17:58:31 | +3.8277 | -5.5030 | +0.0650 | -2.5659 | **-4.1762** | 373 |
 | 18h | 20:58:31 | +5.1716 | -6.6352 | +0.0751 | -3.0873 | **-4.4758** | 433 |
+| 21h | 23:58:17 | +2.8736 | -4.3792 | +0.0852 | -3.6135 | **-5.0339** | 504 |
+| 24h | 02:59:02 | +4.3287 | -5.5762 | +0.0923 | -4.0551 | **-5.2103** | 561 |
 
-**Account value at 18h — $995.5242** (-0.4476%). All amounts are in USD. Costs include modeled slippage.
+**Account value at 24h — $994.7897** (-0.5210%). All amounts are in USD. Costs include modeled slippage.
 
-Margin transfers for larger hedges — 3 ($57.10). Emergency top-ups — 0 ($0.00).
+Margin transfers for larger hedges — 4 ($61.63). Emergency top-ups — 0 ($0.00).
 
-1,041 observations · 8 gaps over 90 seconds.
+1,390 observations · 10 gaps over 90 seconds.
 <!-- performance:end -->
 
 ## The first 21 minutes
