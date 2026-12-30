@@ -17,7 +17,17 @@ So I paired the pool with a simulated **short** on [Lighter](https://lighter.xyz
 
 Cumulative results for the $1,000 paper account. The clock started at 02:59 IST on December 30. Each row uses the last mark at or before that checkpoint.
 
-The first checkpoint is at **05:59 IST**.
+| Hour | Mark (IST) | LP | Short | Funding | Costs | Net P&L | Rebalances |
+|---:|:---|---:|---:|---:|---:|---:|---:|
+| 3h | 05:58:14 | +1.0457 | -1.2616 | +0.0129 | -0.5732 | **-0.7762** | 75 |
+| 6h | 08:59:00 | +2.7967 | -3.2715 | +0.0238 | -1.0333 | **-1.4843** | 147 |
+| 9h | 11:58:46 | +4.5736 | -6.1532 | +0.0380 | -1.7950 | **-3.3366** | 253 |
+
+**Account value at 9h — $996.6634** (-0.3337%). All amounts are in USD. Costs include modeled slippage.
+
+Margin transfers for larger hedges — 1 ($31.27). Emergency top-ups — 0 ($0.00).
+
+523 observations · 5 gaps over 90 seconds.
 <!-- performance:end -->
 
 ## The first 21 minutes
